@@ -109,6 +109,7 @@ table.std{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .std .pts{font:900 1.1rem var(--display);color:var(--ink)}
 .std .up{color:var(--win)} .std .dn{color:var(--loss)} .std .zero{color:var(--faint)}
 .std .tonight{color:var(--ice);font-weight:700}
+.std .gapc{color:var(--muted);font-weight:600}
 .std .hier,.lu .hier{font-weight:700} .lu td.dn,.pr .pp.dn{color:var(--loss);font-weight:700} .lu tr.out td.dn{opacity:1} .lu-note{margin-top:10px} .sw-note{padding:8px 0 4px} .lu-note b,.sw-note b{color:var(--ink)} .lu td.tn-on{color:var(--ice);font-weight:700} .lu td.tn-play{color:var(--ink);font-weight:600} .lu td.zero{color:var(--faint)}
 
 /* Tonight */
@@ -152,6 +153,9 @@ table.std{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .stt.dtd{background:rgba(255,197,61,.16);color:var(--gold)}
 .stt.susp{background:rgba(190,120,255,.18);color:#d3a8ff}
 .stt.nc{background:rgba(147,166,191,.16);color:var(--muted)}
+.stt.gin{background:rgba(52,211,153,.16);color:#5ee0a8}
+.stt.gout{background:rgba(147,166,191,.14);color:var(--muted)}
+.stt.gq{background:rgba(255,197,61,.12);color:var(--gold)}
 .inj-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
 .inj-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:8px;border-radius:999px;background:rgba(239,91,91,.18);color:#ff8a8a;font:700 .68rem/1 var(--body);vertical-align:2px}
 .nl .ct small{color:#ff8a8a;margin-left:6px}
@@ -288,8 +292,8 @@ table.tb{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 /* Cellulaire : seulement les colonnes essentielles (les autres restent visibles sur un plus grand écran) */
 @media (max-width:640px){
   .std th,.std td{padding:5px 6px}
-  #std th:nth-child(n+6):not(:nth-child(8)):not(:nth-child(9)),#std td:nth-child(n+6):not(:nth-child(8)):not(:nth-child(9)){display:none}
-  #std{table-layout:fixed} #std th:nth-child(1){width:34px} #std th:nth-child(3){width:44px} #std th:nth-child(4),#std th:nth-child(5){width:30px} #std th:nth-child(8){width:50px} #std th:nth-child(9){width:42px}
+  #std th:nth-child(n+7):not(:nth-child(9)):not(:nth-child(10)),#std td:nth-child(n+7):not(:nth-child(9)):not(:nth-child(10)){display:none}
+  #std{table-layout:fixed} #std th:nth-child(1){width:30px} #std th:nth-child(3){width:42px} #std th:nth-child(4){width:40px} #std th:nth-child(5),#std th:nth-child(6){width:28px} #std th:nth-child(9){width:48px} #std th:nth-child(10){width:40px}
   #std td.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #std .inj-n{margin-left:5px}
   .lu th,.lu td{padding:4px 6px}
   #lu th:nth-child(1),#lu td:nth-child(1),#lu th:nth-child(6),#lu td:nth-child(6),#lu th:nth-child(7),#lu td:nth-child(7),#lu th:nth-child(8),#lu td:nth-child(8),#lu th:nth-child(11),#lu td:nth-child(11){display:none}
@@ -303,6 +307,7 @@ table.tb{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
   .std th,.std td{padding:5px 5px}
   .std thead th{font-size:.62rem;letter-spacing:.04em}
   #lu .stt,#scorers .stt{font-size:0;padding:0;width:9px;height:9px;border-radius:50%;flex:none}
+  #lu .stt.g{font-size:.52rem;width:auto;height:auto;padding:2px 4px;border-radius:999px;letter-spacing:.02em}
   #lu .stt.out{background:#ff6b6b} #lu .stt.dtd{background:var(--gold)} #lu .stt.susp{background:#c58cff} #lu .stt.nc{background:var(--muted)}
   #scorers .owner{font-size:.55rem;padding:3px 5px}
   /* Largeurs fixes : la colonne du nom prend l'espace qui reste et se coupe avec « … » au besoin */
@@ -654,13 +659,15 @@ function renderHero(){
 /* ---------- Render: standings ---------- */
 function renderStandings(){
   const cell = (n, cls) => `<td class="${n > 0 ? cls || "" : "zero"}">${n > 0 ? "+" + n : n < 0 ? n : "0"}</td>`;
-  $("#std").innerHTML = `<thead><tr><th>Pos</th><th class="l">Participant</th><th>PPts</th><th>B</th><th>P</th><th>PJ</th><th>TC</th><th>Ce soir</th><th>Hier</th><th>7 j</th><th>30 j</th><th>PPts/PJ</th><th>Dép.</th><th>Écart</th></tr></thead><tbody>` +
-    R.now.map(r => `<tr class="g${r.rank}" data-p="${r.p.id}" tabindex="0"><td class="pos">${r.rank}</td><td class="l nm">${esc(r.p.name)}${(() => { const n = r.picks.filter(x => statusOf(x.q)?.out).length; return n ? `<span class="inj-n" title="${n} joueur${n > 1 ? "s" : ""} blessé${n > 1 ? "s" : ""}, suspendu${n > 1 ? "s" : ""} ou sans contrat">${n}</span>` : ""; })()}</td><td class="pts">${r.pts}</td><td>${r.b}</td><td>${r.pa}</td><td>${r.gp}</td><td>${r.tc}</td>
+  $("#std").innerHTML = `<thead><tr><th>Pos</th><th class="l">Participant</th><th>PPts</th><th>Écart</th><th>B</th><th>P</th><th>PJ</th><th>TC</th><th>Ce soir</th><th>Hier</th><th>7 j</th><th>30 j</th><th>PPts/PJ</th><th>Dép.</th></tr></thead><tbody>` +
+    R.now.map(r => `<tr class="g${r.rank}" data-p="${r.p.id}" tabindex="0"><td class="pos">${r.rank}</td><td class="l nm">${esc(r.p.name)}${(() => { const n = r.picks.filter(x => statusOf(x.q)?.out).length; return n ? `<span class="inj-n" title="${n} joueur${n > 1 ? "s" : ""} blessé${n > 1 ? "s" : ""}, suspendu${n > 1 ? "s" : ""} ou sans contrat">${n}</span>` : ""; })()}</td><td class="pts">${r.pts}</td><td class="${r.gap ? "gapc" : "zero"}">${r.gap ? "−" + r.gap : "—"}</td><td>${r.b}</td><td>${r.pa}</td><td>${r.gp}</td><td>${r.tc}</td>
       ${cell(r.tonight, "tonight")}${cell(r.hier, "hier")}${cell(r.w7)}${cell(r.w30)}<td>${r.gp ? (r.pts / r.gp).toFixed(2).replace(".", ",") : "0,00"}</td>
-      <td class="${r.dep > 0 ? "up" : r.dep < 0 ? "dn" : "zero"}">${r.dep > 0 ? "▲" + r.dep : r.dep < 0 ? "▼" + (-r.dep) : "—"}</td><td>${r.gap}</td></tr>`).join("") + "</tbody>";
+      <td class="${r.dep > 0 ? "up" : r.dep < 0 ? "dn" : "zero"}">${r.dep > 0 ? "▲" + r.dep : r.dep < 0 ? "▼" + (-r.dep) : "—"}</td></tr>`).join("") + "</tbody>";
 }
 
 /* ---------- Render: tonight ---------- */
+// Gardien partant annoncé par ESPN : { id, name, conf } (conf = confirmé, sinon « prévu »)
+const probG = (C) => { const p = (C.probables || []).find(x => x.name === "probableStartingGoalie"); return p?.athlete?.id ? { id: String(p.athlete.id), name: p.athlete.displayName || p.athlete.shortName || "", conf: /confirm/i.test(`${p.status?.type || ""} ${p.status?.name || ""}`) } : null; };
 async function loadDay(d, force){
   if (SB[d] && !force && (Date.now() - SB[d].at < 60e3 || !SB[d].games.some(g => g.st !== "post"))) return;
   try {
@@ -670,7 +677,7 @@ async function loadDay(d, force){
     const games = (j.events || []).filter(e => !e.season || e.season.type === 2).map(e => {
       const c = e.competitions[0], H = c.competitors.find(x => x.homeAway === "home"), A = c.competitors.find(x => x.homeAway === "away");
       const off = /POSTPONED|CANCELED|SUSPENDED/.test(e.status?.type?.name || "");
-      return { id: e.id, date: new Date(e.date), st: off ? "off" : e.status.type.state, det: e.status.type.shortDetail || "", per: e.status?.period || 0, a: { t: nab(A.team.abbreviation), s: +A.score || 0, w: !!A.winner }, h: { t: nab(H.team.abbreviation), s: +H.score || 0, w: !!H.winner }, tv: (c.broadcasts?.[0]?.names || []).join(", ") };
+      return { id: e.id, date: new Date(e.date), st: off ? "off" : e.status.type.state, det: e.status.type.shortDetail || "", per: e.status?.period || 0, a: { t: nab(A.team.abbreviation), s: +A.score || 0, w: !!A.winner, sg: probG(A) }, h: { t: nab(H.team.abbreviation), s: +H.score || 0, w: !!H.winner, sg: probG(H) }, tv: (c.broadcasts?.[0]?.names || []).join(", ") };
     });
     SB[d] = { at: Date.now(), games }; loadDay.fail.delete(d);
   } catch (e) {
@@ -820,18 +827,20 @@ function renderDay(){
   const status = (g) => g.st === "in" ? `${g.a.t} ${g.a.s}-${g.h.s} ${g.h.t} · ${frDetail(g.det)}` : g.st === "post" ? `${g.a.t} ${g.a.s}-${g.h.s} ${g.h.t} · ${frDetail(g.det) || "Final"}` : fmtTime.format(g.date);
   $("#nightList").innerHTML = !games.length ? "" : R.now.slice().sort((x, y) => (gain[y.p.id] - gain[x.p.id]) || (x.rank - y.rank)).map(r => {
     const inGame = r.picks.filter(x => gameOf[teamOf(x.q)]);
-    const playing = inGame.slice().sort((x, y) => ((statusOf(x.q)?.out ? 1 : 0) - (statusOf(y.q)?.out ? 1 : 0)) || (y.counted - x.counted) || (gameOf[teamOf(x.q)].date - gameOf[teamOf(y.q)].date) || x.q.r - y.q.r);
+    const benched = (x) => statusOf(x.q)?.out || (d === today && goalieToday(x.q)?.play === false) ? 1 : 0;
+    const playing = inGame.slice().sort((x, y) => (benched(x) - benched(y)) || (y.counted - x.counted) || (gameOf[teamOf(x.q)].date - gameOf[teamOf(y.q)].date) || x.q.r - y.q.r);
     const g = gain[r.p.id];
     const sw = swings(aBy[r.p.id], bBy[r.p.id]), swNote = started ? swingNote(aBy[r.p.id], bBy[r.p.id], d === today ? "Ce soir" : "Ce jour-là", g) : "";
-    const nOut = playing.filter(x => statusOf(x.q)?.out).length, nPlay = playing.length - nOut;
+    const nOut = playing.filter(x => statusOf(x.q)?.out).length, nRes = d === today ? playing.filter(x => goalieToday(x.q)?.play === false).length : 0, nPlay = playing.length - nOut - nRes;
     const rows = playing.map(x => {
       const q = x.q, gm = gameOf[teamOf(q)], me = teamOf(q), opp = gm.a.t === me ? "@ " + gm.h.t : "vs " + gm.a.t;
       const s = q.type === "T" ? dayStats.t[q.team] : dayStats.p[q.id];
       const p = s ? pts(q, s) : 0, ln = statLine(q, s);
       const stq = statusOf(q);
-      return `<div class="pr ${x.counted && !stq?.out ? "" : "out"}${q.type === "T" ? "" : " clk"}"${q.type === "T" ? "" : ` data-a="${esc(q.id)}" tabindex="0"`}>${face(q)}<div class="who"><b>${esc(q.type === "T" ? "Équipe " + q.name : q.name)} ${badge(stq)}</b><small>${logo(me, true)} ${esc(opp)}${ln ? " · " + esc(ln) : ""}${x.counted ? "" : ` <span class="out-tag">hors top 10</span>`}</small></div><span class="st ${gm.st === "in" ? "lv" : ""}">${esc(status(gm))}</span>${(() => { const v = sw.get(q); if (gm.st === "pre") return `<span class="pp"></span>`; if (v?.out) return `<span class="pp dn" title="Sorti du top 10 : ses points ne comptent plus">−${-v.d}</span>`; if (v && !v.cnt && p > 0) return `<span class="pp" title="Hors top 10 : ces points ne comptent pas">(+${p})</span>`; const n = v?.cnt ? v.d : p; return `<span class="pp ${n ? "on" : ""}">${n > 0 ? "+" + n : "0"}</span>`; })()}</div>`;
+      const gb = d === today ? gBadge(q) : "", res = d === today && goalieToday(q)?.play === false;
+      return `<div class="pr ${x.counted && !stq?.out && !res ? "" : "out"}${q.type === "T" ? "" : " clk"}"${q.type === "T" ? "" : ` data-a="${esc(q.id)}" tabindex="0"`}>${face(q)}<div class="who"><b>${esc(q.type === "T" ? "Équipe " + q.name : q.name)} ${badge(stq)}${gb}</b><small>${logo(me, true)} ${esc(opp)}${ln ? " · " + esc(ln) : ""}${x.counted ? "" : ` <span class="out-tag">hors top 10</span>`}</small></div><span class="st ${gm.st === "in" ? "lv" : ""}">${esc(status(gm))}</span>${(() => { const v = sw.get(q); if (gm.st === "pre") return `<span class="pp"></span>`; if (v?.out) return `<span class="pp dn" title="Sorti du top 10 : ses points ne comptent plus">−${-v.d}</span>`; if (v && !v.cnt && p > 0) return `<span class="pp" title="Hors top 10 : ces points ne comptent pas">(+${p})</span>`; const n = v?.cnt ? v.d : p; return `<span class="pp ${n ? "on" : ""}">${n > 0 ? "+" + n : "0"}</span>`; })()}</div>`;
     }).join("");
-    return `<details class="nl" data-p="${r.p.id}" ${OPEN.has(r.p.id) ? "open" : ""}><summary><span class="rkn">${r.rank}</span><span class="nm">${esc(r.p.name)}</span><span class="ct"><b>${nPlay}</b>joueur${nPlay > 1 ? "s" : ""}${nOut ? `<small>+${nOut} blessé${nOut > 1 ? "s" : ""}</small>` : ""}</span><span class="gain ${g > 0 ? "on" : ""}">${started ? (g > 0 ? "+" + g : "0") : ""}</span><span class="chev" aria-hidden="true">›</span></summary>
+    return `<details class="nl" data-p="${r.p.id}" ${OPEN.has(r.p.id) ? "open" : ""}><summary><span class="rkn">${r.rank}</span><span class="nm">${esc(r.p.name)}</span><span class="ct"><b>${nPlay}</b>joueur${nPlay > 1 ? "s" : ""}${nOut ? `<small>+${nOut} blessé${nOut > 1 ? "s" : ""}</small>` : ""}${nRes ? `<small title="Gardien${nRes > 1 ? "s" : ""} qui ne joue${nRes > 1 ? "nt" : ""} pas">+${nRes} en réserve</small>` : ""}</span><span class="gain ${g > 0 ? "on" : ""}">${started ? (g > 0 ? "+" + g : "0") : ""}</span><span class="chev" aria-hidden="true">›</span></summary>
       <div class="nl-body">${rows || `<p class="help" style="padding:8px 0">Aucun joueur de ${esc(r.p.name)} ne joue ${d === today ? "ce soir" : "cette journée-là"}.</p>`}${swNote ? `<p class="help sw-note">${swNote}</p>` : ""}</div></details>`;
   }).join("");
   $("#gamesLbl").textContent = games.length ? (d === today ? "Les matchs de ce soir" : "Les matchs") : "";
@@ -860,8 +869,8 @@ function renderLineup(){
   $("#luNote").innerHTML = note; $("#luNote").hidden = !note;
   $("#lu").innerHTML = `<thead><tr><th>Ronde</th><th class="l">Choix</th><th>Pts</th><th>B</th><th>P</th><th>PJ</th><th>V</th><th>Boni</th><th>Ce soir</th><th>Hier</th><th class="l">Compte</th></tr></thead><tbody>` +
     rows.map(x => { const q = x.q; const isT = q.type === "T";
-      return `<tr class="${x.counted ? "" : "out"}${isT ? "" : " clk"}"${isT ? "" : ` data-a="${esc(q.id)}" tabindex="0"`}><td>${q.r}</td><td class="l"><span class="pl">${face(q)}<b>${isT ? nameHTML("Équipe " + q.name, q.name) : nameHTML(q.name, shortName(q.name))}</b>${badge(statusOf(q))}<small>${esc(posLbl(q))} · ${esc(isT ? teamOf(q) : (POOL.teams[teamOf(q)]?.name || teamOf(q)))}${statusOf(q)?.info ? " · " + esc(statusOf(q).info) : ""}</small></span></td>
-      <td class="pts">${x.pts}</td><td>${isT ? "—" : x.g}</td><td>${isT ? "—" : x.a}</td><td>${x.gp}</td><td>${q.type === "G" ? x.w : isT ? x.tw : "—"}</td><td>${q.type === "G" ? (x.so ? x.so + " BL" : "—") : isT ? (x.otl ? x.otl + " DP" : "—") : (x.ht ? x.ht + " TC" : "—")}</td>${swingCell(mT.get(q), q.today, playTonight.has(teamOf(q)) && !statusOf(q)?.out, "tn-on")}${swingCell(mH.get(q), q.hier, q.hierGp > 0, "hier")}<td class="l"><span class="cnt ${x.counted ? "" : "no"}">${x.counted ? "Compte" : "Hors top 10"}</span></td></tr>`; }).join("") + "</tbody>";
+      return `<tr class="${x.counted ? "" : "out"}${isT ? "" : " clk"}"${isT ? "" : ` data-a="${esc(q.id)}" tabindex="0"`}><td>${q.r}</td><td class="l"><span class="pl">${face(q)}<b>${isT ? nameHTML("Équipe " + q.name, q.name) : nameHTML(q.name, shortName(q.name))}</b>${badge(statusOf(q))}${gBadge(q)}<small>${esc(posLbl(q))} · ${esc(isT ? teamOf(q) : (POOL.teams[teamOf(q)]?.name || teamOf(q)))}${statusOf(q)?.info ? " · " + esc(statusOf(q).info) : ""}</small></span></td>
+      <td class="pts">${x.pts}</td><td>${isT ? "—" : x.g}</td><td>${isT ? "—" : x.a}</td><td>${x.gp}</td><td>${q.type === "G" ? x.w : isT ? x.tw : "—"}</td><td>${q.type === "G" ? (x.so ? x.so + " BL" : "—") : isT ? (x.otl ? x.otl + " DP" : "—") : (x.ht ? x.ht + " TC" : "—")}</td>${swingCell(mT.get(q), q.today, playTonight.has(teamOf(q)) && !statusOf(q)?.out && goalieToday(q)?.play !== false, "tn-on")}${swingCell(mH.get(q), q.hier, q.hierGp > 0, "hier")}<td class="l"><span class="cnt ${x.counted ? "" : "no"}">${x.counted ? "Compte" : "Hors top 10"}</span></td></tr>`; }).join("") + "</tbody>";
 }
 
 /* ---------- Render: leaders ---------- */
@@ -905,6 +914,28 @@ function statusOf(q){
   return null;
 }
 const badge = (st) => st ? `<span class="stt ${st.cls}" title="${esc(st.tip)}">${esc(st.label)}</span>` : "";
+// Gardien : joue-t-il aujourd'hui ? Avant le match : gardien partant annoncé par ESPN (probable ou confirmé).
+// Pendant et après : il a joué s'il a du temps de glace (feuille de match).
+function goalieToday(q){
+  if (q.type !== "G" || statusOf(q)?.out) return null;
+  const d = TODAY(), me = teamOf(q);
+  const g = (SB[d]?.games || []).find(x => x.st !== "off" && (x.a.t === me || x.h.t === me));
+  if (!g) return null;
+  if (g.st !== "pre") {
+    // feuille de match chargée par la page : qui, dans son équipe, a du temps de glace devant le filet ?
+    const box = SUM[g.id]?.data?.box?.find(tb => tb.ab === me);
+    const gl = (box?.groups || []).filter(gr => gr.name === "goalies").flatMap(gr => { const iT = gr.keys.indexOf("timeOnIce"); return gr.ath.map(([id, v]) => ({ id: String(id), toi: toiSec(v[iT]) })); });
+    if (gl.some(x => x.toi > 0)) return gl.some(x => x.id === String(q.id) && x.toi > 0)
+      ? { play: true, cls: "gin", label: g.st === "post" ? "A joué" : "Joue", tip: g.st === "post" ? "Il a joué ce match" : "Il est devant le filet" }
+      : { play: false, cls: "gout", label: "Réserve", tip: g.st === "post" ? "Il n'a pas joué ce match" : "Il ne joue pas (gardien substitut)" };
+    // match qui commence à peine : on garde l'annonce d'avant-match
+  }
+  const sg = g.a.t === me ? g.a.sg : g.h.sg;
+  if (!sg) return { play: null, cls: "gq", label: "Partant ?", tip: "Le gardien partant n'est pas encore annoncé" };
+  if (sg.id === String(q.id)) return { play: true, cls: "gin", label: sg.conf ? "Partant" : "Partant prévu", tip: sg.conf ? "Gardien partant confirmé" : "Gardien partant prévu (pas encore confirmé)" };
+  return { play: false, cls: "gout", label: "Réserve", tip: `${sg.name} est ${sg.conf ? "confirmé" : "prévu"} devant le filet` };
+}
+const gBadge = (q) => { const s = goalieToday(q); return s ? `<span class="stt g ${s.cls}" title="${esc(s.tip)}">${esc(s.label)}</span>` : ""; };
 
 /* ---------- News ---------- */
 async function loadNews(){
